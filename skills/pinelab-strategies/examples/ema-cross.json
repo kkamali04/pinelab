@@ -1,0 +1,26 @@
+{
+  "spec_version": 1,
+  "name": "EMA crossover example",
+  "direction": "long",
+  "indicators": [
+    {"id": "fast", "kind": "ema", "source": "close", "length": 9},
+    {"id": "slow", "kind": "ema", "source": "close", "length": 21}
+  ],
+  "entry": {
+    "long": {
+      "condition": {
+        "op": "cross_above",
+        "left": {"indicator": "fast"},
+        "right": {"indicator": "slow"}
+      }
+    }
+  },
+  "exits": {
+    "take_profit": {"mode": "pct", "value": 2},
+    "stop": {"mode": "pct", "value": 1},
+    "trailing": null,
+    "max_bars": 20,
+    "indicator_exit": null,
+    "end_of_day": true
+  }
+}

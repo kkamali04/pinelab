@@ -1,0 +1,50 @@
+name: Windows source checks
+
+# Manual until a maintainer elects to run CI. No provider credentials required.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.11.16"
+          python-version: "3.14"
+          enable-cache: false
+      - name: Install the locked source environment
+        run: uv sync --frozen
+      - name: Check public source and bounded Assistant contracts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $checks = @(
+            'scripts/check_public_tree.py',
+            'tools/assistant_run_action_test.py',
+            'tools/pinelab_run_history_test.py',
+            'tools/assistant_lockdown_gate_test.py',
+            'tools/assistant_harness_test.py',
+            'tools/assistant_history_test.py',
+            'tools/assistant_context_route_test.py',
+            'tools/local_access_test.py',
+            'tools/local_smoke_test.py'
+          )
+          foreach ($check in $checks) {
+            uv run --frozen python -X utf8 -B $check
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Check browser source syntax
+        shell: pwsh
+        run: |
+          node --check viewer/app.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check viewer/assistant_workflows.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

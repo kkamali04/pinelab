@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "version": "0.169.0",
+  "model": "gpt-6.1-sol",
+  "catalog_sha256": "233bc21bfbe9796ad78ee26e79e4005072148c27c333a0924cc5fe6fe003d953",
+  "native": {
+    "win32-x64": {
+      "sha256": "ce1945eb440b5481ed1233ebaf32b7056ee7e4e452fa62ffe1cbfb26103cdee0",
+      "size": 382529840
+    }
+  },
+  "provenance": {
+    "native": "SHA256 of installed official npm @openai/codex@0.169.0-win32-x64 native executable; codex-cli 0.169.0 verified offline.",
+    "catalog": "Metadata selected from this executable bundled gpt-6.1-sol catalog; Pine Lab transport instructions replace coding prompts and experimental tools are empty.",
+    "install_reference": "https://learn.chatgpt.com/docs/changelog",
+    "scope": "Measured Windows x64 CLI and local fake Responses provider; authenticated-provider native tool registry not directly captured. No universal native-tool or OS sandbox guarantee."
+  }
+}

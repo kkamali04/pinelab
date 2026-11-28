@@ -1,0 +1,20 @@
+# Line endings are CONTENT for db/schema.sql, not formatting.
+#
+# SQLite stores every CREATE statement as literal text, so the newlines in
+# db/schema.sql end up inside sqlite_master. The acceptance test for that file
+# is "build a fresh database from it and diff sqlite_master against the live
+# one; the diff must be empty" - and core.autocrlf=true is set on this machine
+# with no .gitattributes, so a fresh Windows checkout handed SQLite CRLF.
+#
+# Measured, not predicted (git -c core.autocrlf=true checkout-index, read
+# verbatim with newline=""):
+#                       (all 14 line-endings only, 0 real differences)
+#
+# `text eol=lf` rather than `-text`: it normalises on the way IN as well, so a
+# schema dumped on Windows with CRLF is stored LF and checks out LF. `-text`
+# would only stop the conversion, leaving a CRLF blob permanently CRLF.
+db/schema.sql   text eol=lf
+
+# Any other SQL that becomes a schema dump has exactly the same property, and
+# the failure is silent - a passing-looking diff that is 14 objects wrong.
+*.sql           text eol=lf

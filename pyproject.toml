@@ -1,0 +1,27 @@
+# The engine commit is part of result provenance; do not replace it with a same-number PyPI build.
+[project]
+name = "pine-lab"
+version = "0.1.0.dev0"
+description = "Local strategy research and charting application"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "third_party/licenses/*"]
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "pynesys-pynecore[cli] @ git+https://github.com/PyneSys/pynecore.git@45bc81038422fe093457e5dca6d83c9883254b46",
+    "fastapi==0.136.1",
+    "uvicorn==0.41.0",
+    "pydantic==2.12.5",
+    "PyJWT[crypto]==2.12.1",
+    "cryptography==46.0.5",
+    # The pinned PyneCore CLI imports typer._types (removed in newer Typer).
+    "typer==0.27.2",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "httpx2>=2.16.2",
+]

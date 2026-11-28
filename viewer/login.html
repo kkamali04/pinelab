@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pine Lab - Sign in</title>
+<style>
+  
+  :root {
+    --bg: #0f0f0f;
+    --panel: #161616;
+    --panel-2: #1f1f1f;
+    --border: #2a2a2a;
+    --text: #dbdbdb;
+    --dim: #868993;
+    --green: #089981;
+    --red: #f23645;
+    --amber: #d5a021;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 14px; -webkit-text-size-adjust: 100%;
+  }
+  
+  .wrap {
+    width: 100%; max-width: 380px; margin: 0 auto;
+    padding: 28px 16px 40px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .brand h1 {
+    font-size: 19px; font-weight: 700; margin: 0; letter-spacing: 0.06em;
+  }
+  .brand .tick { color: var(--green); font-size: 19px; line-height: 1; }
+  .sub { color: var(--dim); font-size: 12.5px; margin: 0 0 20px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 16px; margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--dim); margin: 0 0 14px;
+  }
+  label { display: block; font-size: 12px; color: var(--dim); margin: 0 0 5px; }
+  input, select, button {
+    width: 100%; font-family: inherit; font-size: 15px;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid #363636; border-radius: 6px;
+    padding: 11px 12px; margin: 0 0 13px;
+  }
+  
+  input { font-size: 16px; }
+  input:focus, select:focus { outline: none; border-color: var(--green); }
+  input[inputmode="numeric"] { letter-spacing: 0.35em; text-align: center; }
+  select { appearance: none; background-image: none; }
+  button {
+    background: var(--green); border: 1px solid var(--green);
+    color: #04160f; font-weight: 700; font-size: 14px;
+    padding: 12px; cursor: pointer; margin-bottom: 0;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.ghost {
+    background: transparent; border-color: #363636; color: var(--dim);
+    font-weight: 500; margin-top: 10px;
+  }
+  .msg {
+    font-size: 12.5px; line-height: 1.5; border-radius: 6px;
+    padding: 10px 11px; margin: 0 0 13px; border: 1px solid;
+    word-break: break-word;
+  }
+  .msg.err   { color: #ffb3ba; border-color: #4a1d22; background: #250f12; }
+  .msg.warn  { color: #f0cd8a; border-color: #4a3c1d; background: #211a0e; }
+  .msg.ok    { color: #8fe3cc; border-color: #12463a; background: #0c211c; }
+  .who { font-size: 12.5px; color: var(--dim); margin: 0 0 14px; }
+  .who b { color: var(--text); font-weight: 600; }
+  .hide { display: none; }
+  .foot { color: #5c5f66; font-size: 11px; text-align: center; margin-top: 18px;
+          line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="tick">&#9650;</span><h1>PINE LAB</h1></div>
+  <p class="sub">Backtest ledger and chart viewer. Sign in to continue.</p>
+
+  
+  <div id="boot" class="msg warn">Checking this server&rsquo;s sign-in configuration&hellip;</div>
+
+  <div id="step-email" class="card hide">
+    <h2>Step 1 &middot; Account</h2>
+    <div id="err-email" class="msg err hide" role="alert"></div>
+    <form id="form-email" autocomplete="on" novalidate>
+      <label for="email">Email or username</label>
+      
+      <input id="email" type="text" name="email" autocomplete="username"
+             inputmode="email" autocapitalize="none" spellcheck="false" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password"
+             autocomplete="current-password" required>
+      <button id="btn-email" type="submit">Continue</button>
+    </form>
+  </div>
+
+  <div id="step-totp" class="card hide">
+    <h2>Step 2 &middot; Authenticator code</h2>
+    <div class="who">Six-digit code from your authenticator app for
+      <b id="totp-email"></b>.</div>
+    <div id="err-totp" class="msg err hide" role="alert"></div>
+    <form id="form-totp" novalidate>
+      <label for="code">Code</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*"
+             maxlength="6" autocomplete="one-time-code" required>
+      <button id="btn-totp" type="submit">Verify</button>
+      <button id="btn-back" class="ghost" type="button">Use a different account</button>
+    </form>
+  </div>
+
+  <div id="step-done" class="card hide">
+    <h2>Choose a strategy</h2>
+    <div class="who">Signed in as <b id="done-email">&mdash;</b></div>
+    
+    <div id="strat-msg" class="msg warn">Loading strategies&hellip;</div>
+    <div id="strat-box" class="hide">
+      <label for="strategy">Strategy family</label>
+      <select id="strategy"></select>
+    </div>
+    <button id="btn-open" type="button" disabled>Open Pine Lab</button>
+    <button id="btn-out" class="ghost" type="button">Sign out</button>
+  </div>
+
+  <p class="foot"><span id="factorNote">Two-factor is required.</span> This page holds no secret key &mdash;
+    your session is a signed token the server verifies on every request.</p>
+</div>
+
+<script src="/auth.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var cfg = null, pending = null;   
+  var noCode = false;               
+  var local = false;                
+  var localPw = null;               
+  
+  var attempt = 0;
+
+  function show(id, on) { $(id).classList.toggle("hide", !on); }
+  function say(id, text, kind) {
+    var el = $(id);
+    el.textContent = text;
+    el.className = "msg " + (kind || "err");
+  }
+  function step(which) {
+    show("step-email", which === "email");
+    show("step-totp", which === "totp");
+    show("step-done", which === "done");
+  }
+
+  function loadStrategies() {
+    say("strat-msg", "Loading strategies…", "warn");
+    show("strat-msg", true); show("strat-box", false);
+    $("btn-open").disabled = true;
+    return PL.strategies().then(function (r) {
+      if (!r.ok) {
+        say("strat-msg", "Cannot list strategies. " + r.error +
+            " Nothing is shown rather than an empty dropdown.", "err");
+        return;
+      }
+      if (!r.list.length) {
+        say("strat-msg", "The engine answered, but reports ZERO strategies (" +
+            (r.source || "engine") + "). Not showing an empty dropdown.", "warn");
+        return;
+      }
+      var sel = $("strategy");
+      sel.innerHTML = "";
+      r.list.forEach(function (s) {
+        var o = document.createElement("option");
+        o.value = s.id; o.textContent = s.label;
+        sel.appendChild(o);
+      });
+      var saved = null;
+      try { saved = localStorage.getItem("pinelab.strategy"); } catch (e) {}
+      if (saved && r.list.some(function (s) { return s.id === saved; })) sel.value = saved;
+      show("strat-msg", false); show("strat-box", true);
+      $("btn-open").disabled = false;
+    });
+  }
+
+  $("btn-open").addEventListener("click", function () {
+    var v = $("strategy").value;
+    try { localStorage.setItem("pinelab.strategy", v); } catch (e) {}
+    location.href = "/?strategy=" + encodeURIComponent(v);
+  });
+
+  $("btn-out").addEventListener("click", function () {
+
+    PL.clearSession();
+    $("btn-out").disabled = true;
+    PL.logout()
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return PL.session();
+      })
+      .then(function (s) {
+        if (s.authenticated) throw new Error("the session is still active");
+        location.reload();
+      })
+      .catch(function (e) {
+        
+        $("btn-out").disabled = false;
+        say("strat-msg", "Could not confirm sign-out (" + e.message +
+            "). Your session status is unknown - reload the page to check.",
+            "err");
+        show("strat-msg", true);
+      });
+  });
+
+  $("form-email").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    show("err-email", false);
+    
+    if (!$("email").value.trim() || !$("password").value) {
+      say("err-email", !$("email").value.trim() && !$("password").value
+        ? "Enter your username and password."
+        : !$("email").value.trim() ? "Enter your username." : "Enter your password.", "err");
+      show("err-email", true);
+      (!$("email").value.trim() ? $("email") : $("password")).focus();
+      return;
+    }
+    
+    if (local && noCode) {
+      
+      $("btn-email").disabled = true;
+      $("btn-email").textContent = "Signing in…";
+      PL.localLogin($("email").value.trim(), $("password").value, "")
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.status === 429 ? lockedText(res)
+            : res.status === 503 ? localMessage(res)
+            : "That username and password did not match.");
+          return finish(res.body || {});
+        })
+        .catch(function (e) { say("err-email", e.message, "err"); show("err-email", true); })
+        .then(function () {
+          $("btn-email").disabled = false;
+          $("btn-email").textContent = "Continue";
+        });
+      return;
+    }
+    if (local) {
+      localPw = $("password").value;
+      $("totp-email").textContent = $("email").value.trim();
+      say("err-totp", "Your password and code are checked together when you " +
+          "submit this code.", "warn");
+      show("err-totp", true);
+      step("totp");
+      $("code").focus();
+      return;
+    }
+    $("btn-email").disabled = true;
+    $("btn-email").textContent = "Signing in…";
+    PL.signIn(cfg, $("email").value.trim(), $("password").value)
+      .then(function (res) {
+        if (!res.ok) throw new Error(PL.errText(res));
+        var s = res.body || {};
+        pending = s;
+        var factors = ((s.user || {}).factors || []).filter(function (f) {
+          return f.factor_type === "totp" && f.status === "verified";
+        });
+
+        if (!factors.length) {
+          if (cfg.require_aal2) {
+            throw new Error("This account has no verified authenticator app. " +
+              "Two-factor is required - enrol a TOTP factor in Supabase first.");
+          }
+          return finish(s);
+        }
+        pending.factorId = factors[0].id;
+        $("totp-email").textContent = (s.user || {}).email || $("email").value.trim();
+        show("err-totp", false);
+        step("totp");
+        $("code").focus();
+      })
+      .catch(function (e) { say("err-email", e.message, "err"); show("err-email", true); })
+      .then(function () {
+        $("btn-email").disabled = false;
+        $("btn-email").textContent = "Continue";
+      });
+  });
+
+  $("form-totp").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    show("err-totp", false);
+    if (!$("code").value.trim()) {
+      say("err-totp", "Enter the 6-digit code from your authenticator app.", "err");
+      show("err-totp", true);
+      $("code").focus();
+      return;
+    }
+    $("btn-totp").disabled = true;
+    $("btn-back").disabled = true;
+    $("btn-totp").textContent = "Verifying…";
+    var mine = ++attempt;
+    var call = local
+      ? PL.localLogin($("email").value.trim(), localPw, $("code").value.trim())
+      : PL.verifyTotp(cfg, pending.access_token, pending.factorId,
+                      $("code").value.trim());
+    call
+      .then(function (res) {
+        if (mine !== attempt) return;     
+        if (!res.ok) throw new Error(localMessage(res));
+        return finish(res.body || {});
+      })
+      .catch(function (e) { say("err-totp", e.message, "err"); show("err-totp", true); })
+      .then(function () {
+        $("btn-totp").disabled = false;
+        $("btn-back").disabled = false;
+        $("btn-totp").textContent = "Verify";
+      });
+  });
+
+  $("btn-back").addEventListener("click", function () {
+    attempt++;                      
+    pending = null; localPw = null;
+    $("code").value = "";
+    PL.clearSession();
+    
+    if (local) {
+      PL.logout().catch(function () {
+        say("err-email", "Could not reach the server to clear a previous " +
+            "attempt. Reload the page before signing in.", "warn");
+        show("err-email", true);
+      });
+    }
+    step("email");
+  });
+
+  function lockedText(res) {
+    var s = res && res.body && Number(res.body.retry_after);
+    var mins = s > 0 ? Math.max(1, Math.ceil(s / 60)) : 15;
+    return "Too many sign-in attempts — try again in " + mins + " min. " +
+           "Until then even the right password is refused.";
+  }
+  function localMessage(res) {
+    if (!local) return PL.errText(res);
+    if (res.status === 429) return lockedText(res);
+    if (res.status === 503) {
+      return "The server is busy verifying other sign-ins. Try again in a " +
+             "moment.";
+    }
+    if (res.status === 401) {
+      return "That email, password and code did not match. All three are " +
+             "checked together, so any one of them could be the problem.";
+    }
+    return PL.errText(res);
+  }
+
+  function forget(message) {
+    PL.clearSession();
+    return PL.logout()
+      .then(function () { return PL.session(); })
+      .then(function (s) {
+        if (s && s.authenticated) {
+          throw new Error(message + " You are still signed in - reload the " +
+                          "page and sign out.");
+        }
+        throw new Error(message);
+      }, function () {
+        throw new Error(message + " Your session status is unknown - reload " +
+                        "the page before trying again.");
+      });
+  }
+
+  function finish(sess) {
+    
+    if (!local) PL.setSession(sess.access_token, sess.expires_in);
+    return PL.session().then(function (s) {
+      if (!s.authenticated) {
+        return forget("The server rejected that session (" +
+                      (s.reason || "unknown") + ").");
+      }
+      signedIn(s);
+    }, function (e) {
+      
+      return forget("Could not confirm the session (" + e.message + ").");
+    });
+  }
+
+  function signedIn(s) {
+    
+    localPw = null;
+    $("password").value = "";
+    $("code").value = "";
+    $("done-email").textContent = s.email || s.sub || "this device";
+    step("done");
+    loadStrategies();
+  }
+
+  PL.session().then(function (s) {
+    cfg = s;
+    
+    noCode = s.two_factor === false;
+    if (noCode && $("factorNote")) $("factorNote").textContent = "Sign-in is username and password only.";
+    if (s.authenticated) { show("boot", false); signedIn(s); return; }
+    if (!s.auth_enabled) {
+      say("boot", "This server is running with the session gate OFF " +
+          "(loopback development). No sign-in is needed - pick a strategy below.",
+          "warn");
+      signedIn({ email: "unauthenticated (gate off)" });
+      return;
+    }
+
+    local = !s.supabase_url || !s.supabase_anon_key;
+    if (local && !s.local_login) {
+      say("boot", "Sign-in is enforced but this server has no Supabase project " +
+          "and no local accounts configured. Nobody can sign in until one of " +
+          "them is set up.", "err");
+      return;
+    }
+    show("boot", false);
+    step("email");
+    $("email").focus();
+  }).catch(function (e) {
+    say("boot", "Cannot reach this server's /api/session: " + e.message, "err");
+  });
+})();
+</script>
+</body>
+</html>

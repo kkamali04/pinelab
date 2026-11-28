@@ -1,0 +1,10 @@
+{
+  "name": "pine-lab-browser-checks",
+  "private": true,
+  "scripts": {
+    "test:screen": "node tools/community_browser_gate.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

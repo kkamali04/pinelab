@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python -X utf8 scripts/check_public_tree.py --staged

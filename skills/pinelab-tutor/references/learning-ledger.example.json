@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "topic": "Signal timing, fills and simulation costs",
+  "goal": "Explain a five-minute example and identify what the backtest cannot prove",
+  "target_level": 4,
+  "last_session_at": null,
+  "skills": [
+    {
+      "id": "signal-vs-fill",
+      "observed_level": 0,
+      "assessment_status": "unassessed",
+      "evidence": [],
+      "next_check": "Predict the earliest fill after a closed-bar signal"
+    },
+    {
+      "id": "cost-assumptions",
+      "observed_level": 0,
+      "assessment_status": "unassessed",
+      "evidence": [],
+      "next_check": "Explain why simulated zero commission is not zero total trading cost"
+    }
+  ],
+  "misconceptions": [],
+  "last_exercise": null,
+  "source_urls": [],
+  "run_ids": [],
+  "review_items": [],
+  "next_question": null,
+  "storage_note": "Invented template, not a learner record. Keep real progress and answers in a user-chosen private location. A due date does not schedule a reminder."
+}
